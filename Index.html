@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroCool X1 — Smart Evaporative Air Cooler</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron for LED screen -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styling for realistic 3D appliance depth, fan animations, water waves, and LED screen */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background 1.5s ease;
+        }
+
+        .font-led {
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* Dynamic Ambient Room Lighting */
+        .room-warm {
+            background: radial-gradient(circle at 50% 30%, #fef3c7 0%, #fde68a 30%, #e5e7eb 85%, #d1d5db 100%);
+        }
+        .room-neutral {
+            background: radial-gradient(circle at 50% 30%, #f8fafc 0%, #e2e8f0 45%, #cbd5e1 100%);
+        }
+        .room-cool {
+            background: radial-gradient(circle at 50% 30%, #e0f2fe 0%, #bae6fd 35%, #cbd5e1 85%, #94a3b8 100%);
+        }
+        .room-arctic {
+            background: radial-gradient(circle at 50% 30%, #cffafe 0%, #a5f3fc 35%, #bae6fd 75%, #94a3b8 100%);
+        }
+
+        /* 3D Cooler Chassis Styling */
+        .cooler-chassis {
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 45%, #e2e8f0 85%, #cbd5e1 100%);
+            box-shadow: 
+                20px 30px 60px rgba(15, 23, 42, 0.18),
+                -8px -8px 24px rgba(255, 255, 255, 0.9),
+                inset 0 2px 4px rgba(255, 255, 255, 0.9),
+                inset -4px -4px 12px rgba(148, 163, 184, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .cooler-top-cap {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2), 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .cooler-vent-cavity {
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            box-shadow: inset 0 10px 25px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* LED Display Screen */
+        .led-display {
+            background: linear-gradient(180deg, #050811 0%, #0f172a 100%);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+
+        .led-glow-cyan {
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.8), 0 0 16px rgba(56, 189, 248, 0.4);
+        }
+        .led-glow-emerald {
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+        }
+        .led-glow-amber {
+            text-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+        }
+
+        /* Fan Blade Spinning Animations */
+        @keyframes spinFan {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fan-rotor {
+            transform-origin: center;
+            animation: spinFan var(--fan-duration, 0s) linear infinite;
+            transition: filter 0.5s ease;
+        }
+
+        .fan-blur {
+            filter: blur(1.5px);
+        }
+
+        /* Oscillating Louvers */
+        .louver-blade {
+            transition: transform 0.3s ease;
+            transform-origin: center;
+        }
+
+        @keyframes swingLouvers {
+            0%, 100% { transform: perspective(300px) rotateX(22deg) translateY(-2px); }
+            50% { transform: perspective(300px) rotateX(-24deg) translateY(2px); }
+        }
+
+        .louvers-swinging .louver-blade {
+            animation: swingLouvers 3.5s ease-in-out infinite;
+        }
+
+        .louvers-closed .louver-blade {
+            transform: perspective(300px) rotateX(68deg) scaleY(1.3);
+        }
+
+        /* Water Tank & Animated Wave */
+        .water-tank-glass {
+            background: linear-gradient(90deg, rgba(15,23,42,0.15) 0%, rgba(255,255,255,0.4) 50%, rgba(15,23,42,0.1) 100%);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .water-fill {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
+            transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .water-wave-svg {
+            animation: waveMove 2.5s linear infinite;
+        }
+
+        /* Touch Panel Buttons */
+        .touch-btn {
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+        .touch-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Remote Control 3D Styling */
+        .remote-body {
+            background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+            box-shadow: 
+                12px 20px 40px rgba(15, 23, 42, 0.3),
+                inset 0 1px 2px rgba(255, 255, 255, 0.25);
+        }
+
+        .remote-btn {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            transition: all 0.12s ease;
+        }
+        .remote-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* IR Signal Pulse */
+        @keyframes irPulse {
+            0% { opacity: 1; transform: scale(0.8); }
+            100% { opacity: 0; transform: scale(2.2); }
+        }
+        .ir-flash {
+            animation: irPulse 0.4s ease-out forwards;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body id="roomBackdrop" class="room-warm min-h-screen flex flex-col justify-between text-slate-800 selection:bg-sky-500 selection:text-white">
+
+    <!-- Top Header / Environment Status Bar -->
+    <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-4 4m4-4l4 4m-4 14l-4-4m4 4l4-4M3 12h18M3 12l4-4m-4 4l4 4m14-4l-4-4m4 4l-4 4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">AeroCool <span class="text-sky-600">X1 Pro</span></h1>
+                <p class="text-xs text-slate-500 font-medium">Smart Evaporative Climate Tower</p>
+            </div>
+        </div>
+
+        <!-- Room Climate Telemetry Pill & Audio Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="bg-white/80 backdrop-blur-md border border-white/60 rounded-2xl px-3.5 py-2 shadow-sm flex items-center gap-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500" id="roomThermalDot"></span>
+                    <span class="text-slate-500">Room:</span>
+                    <span class="font-bold text-slate-800" id="headerRoomTemp">29.0°C</span>
+                </div>
+                <div class="h-4 w-px bg-slate-300"></div>
+                <div class="flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25C12 3.25 6 10.25 6 14.5a6 6 0 0012 0c0-4.25-6-11.25-6-11.25z"/>
+                    </svg>
+                    <span class="text-slate-500 hidden sm:inline">Humidity:</span>
+                    <span class="font-bold text-slate-800" id="headerHumidity">42%</span>
+                </div>
+            </div>
+
+            <!-- Sound Synthesizer Mute/Unmute -->
+            <button id="audioToggleBtn" onclick="toggleAudio()" title="Toggle Ambient Fan & Water Audio"
+                class="bg-white/85 hover:bg-white backdrop-blur-md border border-white/60 rounded-2xl p-2.5 shadow-sm text-slate-700 hover:text-sky-600 transition flex items-center gap-1.5 text-xs font-semibold">
+                <svg id="audioIconOff" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+                <svg id="audioIconOn" class="w-5 h-5 text-sky-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span class="hidden md:inline" id="audioBtnLabel">Sound Off</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast / Status Notification Banner (Replaces alert()) -->
+    <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl border border-slate-700 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+            <span id="toastMessage">Cooler Powered On</span>
+        </div>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-4 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 relative">
+
+        <!-- Left Column: Room Comfort & Water Tank Management Card -->
+        <section class="w-full max-w-sm lg:w-72 order-2 lg:order-1 flex flex-col gap-4 z-10">
+            <!-- Climate & Energy Card -->
+            <div class="bg-white/75 backdrop-blur-md border border-white/70 rounded-3xl p-5 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Room Environment</h2>
+                    <span id="comfortBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Warm</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/60">
+                        <div class="text-[11px] text-slate-400 font-medium">Ambient Temp</div>
+                        <div class="text-xl font-bold text-slate-800 mt-0.5" id="cardRoomTemp">29.0°C</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="tempTrendText">Steady</div>
+                    </div>
+                    <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/60">
+                        <div class="text-[11px] text-slate-400 font-medium">Airflow Output</div>
+                        <div class="text-xl font-bold text-sky-600 mt-0.5" id="cardAirflow">0 m³/h</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5" id="powerDrawText">Standby (1W)</div>
+                    </div>
+                </div>
+
+                <!-- Water Reservoir Quick Action -->
+                <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-100">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-sky-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 2a1 1 0 01.78.375l4.5 5.625A6.5 6.5 0 113.5 12c0-1.45.475-2.835 1.32-3.975l4.4-5.65A1 1 0 0110 2z" clip-rule="evenodd"/>
+                            </svg>
+                            Water Tank (4.5L)
+                        </span>
+                        <span class="text-xs font-bold text-sky-700" id="waterPercentLabel">65%</span>
+                    </div>
+                    <div class="w-full h-2 bg-sky-200/70 rounded-full overflow-hidden mb-3">
+                        <div id="waterProgressBar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 65%"></div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="refillWater()" class="flex-1 bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs font-semibold py-2 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Refill Water
+                        </button>
+                        <button onclick="addIcePacks()" title="Drop Ice Packs for Extra Chill" class="bg-white hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 text-xs font-semibold py-2 px-3 rounded-xl shadow-sm transition">
+                            ❄️ Ice
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Stage: 3D Air Cooler Appliance & Airflow Particle Canvas -->
+        <section class="relative flex flex-col items-center justify-center order-1 lg:order-2 my-2">
+            
+            <!-- Airflow & Mist Particle Overlay Canvas -->
+            <div class="relative flex items-center justify-center">
+                <canvas id="airflowCanvas" class="pointer-events-none absolute -inset-x-24 -inset-y-12 z-30"></canvas>
+
+                <!-- Main Cooler Body -->
+                <div class="cooler-chassis relative w-[270px] sm:w-[300px] h-[520px] sm:h-[550px] rounded-[42px] flex flex-col justify-between p-4 sm:p-5 select-none z-20">
+                    
+                    <!-- Top Integrated Touch Control Panel & LED Display -->
+                    <div class="cooler-top-cap rounded-[28px] p-3.5 text-white flex flex-col gap-3">
+                        
+                        <!-- Digital LED Screen -->
+                        <div class="led-display rounded-2xl px-3.5 py-2.5 border border-slate-800/90 relative overflow-hidden">
+                            <!-- Screen Off State -->
+                            <div id="ledOffOverlay" class="flex items-center justify-between py-1.5">
+                                <span class="text-[11px] font-led tracking-widest text-slate-600">STANDBY</span>
+                                <span class="w-2 h-2 rounded-full bg-red-500/80 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
+                            </div>
+
+                            <!-- Screen Active State -->
+                            <div id="ledActiveContent" class="hidden flex-col gap-1.5">
+                                <div class="flex items-center justify-between">
+                                    <!-- Target / Current Temp -->
+                                    <div class="flex items-baseline gap-1">
+                                        <span id="ledTempValue" class="font-led text-2xl sm:text-3xl font-bold text-sky-400 led-glow-cyan">24</span>
+                                        <span class="text-xs font-led text-sky-300">°C</span>
+                                        <span class="text-[9px] text-slate-400 ml-1 uppercase" id="ledTempLabel">Target</span>
+                                    </div>
+                                    <!-- Fan Speed Bars -->
+                                    <div class="flex flex-col items-end">
+                                        <div class="flex items-end gap-1 h-4" id="ledSpeedBars">
+                                            <span class="w-1.5 h-1.5 rounded-sm bg-sky-400"></span>
+                                            <span class="w-1.5 h-2.5 rounded-sm bg-slate-700"></span>
+                                            <span class="w-1.5 h-3.5 rounded-sm bg-slate-700"></span>
+                                            <span class="w-1.5 h-4 rounded-sm bg-slate-700"></span>
+                                        </div>
+                                        <span id="ledSpeedText" class="text-[9px] font-led text-slate-400 mt-0.5">LOW</span>
+                                    </div>
+                                </div>
+
+                                <!-- Status Icons Row -->
+                                <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[10px] font-semibold tracking-wider">
+                                    <span id="ledCoolInd" class="text-slate-600 flex items-center gap-0.5">❄️ COOL</span>
+                                    <span id="ledSwingInd" class="text-slate-600 flex items-center gap-0.5">⇄ SWING</span>
+                                    <span id="ledEcoInd" class="text-slate-600 flex items-center gap-0.5">🍃 ECO</span>
+                                    <span id="ledTimerInd" class="text-slate-600 font-led">--H</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Capacitive Touch Buttons Row on Unit -->
+                        <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+                            <!-- Power -->
+                            <button onclick="togglePower()" title="Power" class="touch-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70">
+                                <svg id="unitPowerIcon" class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
+                                </svg>
+                                <span class="text-[8px] text-slate-400 mt-0.5">PWR</span>
+                            </button>
+                            <!-- Speed -->
+                            <button onclick="cycleSpeed()" title="Fan Speed" class="touch-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70">
+                                <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 0c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z"/>
+                                </svg>
+                                <span class="text-[8px] text-slate-400 mt-0.5">SPD</span>
+                            </button>
+                            <!-- Cool/Mist -->
+                            <button onclick="toggleCool()" title="Evaporative Cool" class="touch-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70">
+                                <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-6.364-3.636l12.728-12.728M3 12h18M5.636 5.636l12.728 12.728"/>
+                                </svg>
+                                <span class="text-[8px] text-slate-400 mt-0.5">COOL</span>
+                            </button>
+                            <!-- Swing -->
+                            <button onclick="toggleSwing()" title="Oscillate Louvers" class="touch-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70">
+                                <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                                </svg>
+                                <span class="text-[8px] text-slate-400 mt-0.5">SWG</span>
+                            </button>
+                            <!-- Timer -->
+                            <button onclick="cycleTimer()" title="Auto-Off Timer" class="touch-btn flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70">
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="text-[8px] text-slate-400 mt-0.5">TMR</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Center Air Outlet Grille, Spinning Fan & Oscillating Louvers -->
+                    <div class="relative flex-1 my-3.5 flex gap-2.5">
+                        
+                        <!-- Main Circular/Oval Grille Cavity -->
+                        <div class="cooler-vent-cavity flex-1 rounded-[28px] relative overflow-hidden flex items-center justify-center border border-slate-300/60">
+                            
+                            <!-- Ambient Inner Cool Glow when Cooling is Active -->
+                            <div id="innerCoolGlow" class="absolute inset-0 bg-sky-500/0 transition-colors duration-700 pointer-events-none"></div>
+
+                            <!-- Spinning Turbine Fan SVG -->
+                            <svg id="fanSvg" class="w-44 h-44 sm:w-48 sm:h-48 fan-rotor" viewBox="0 0 200 200">
+                                <defs>
+                                    <radialGradient id="hubGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#64748b"/>
+                                        <stop offset="70%" stop-color="#1e293b"/>
+                                        <stop offset="100%" stop-color="#0f172a"/>
+                                    </radialGradient>
+                                    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#475569"/>
+                                        <stop offset="50%" stop-color="#334155"/>
+                                        <stop offset="100%" stop-color="#1e293b"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- 7 Aerodynamic Turbine Blades -->
+                                <g fill="url(#bladeGrad)" stroke="#64748b" stroke-width="0.8">
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(0 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(51.4 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(102.8 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(154.2 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(205.7 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(257.1 100 100)"/>
+                                    <path d="M100,100 C85,60 65,25 95,12 C118,18 118,65 100,100 Z" transform="rotate(308.5 100 100)"/>
+                                </g>
+                                <!-- Center Motor Cap -->
+                                <circle cx="100" cy="100" r="24" fill="url(#hubGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+                                <circle cx="100" cy="100" r="8" fill="#0ea5e9" opacity="0.6"/>
+                            </svg>
+
+                            <!-- Protective Concentric Safety Rings -->
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-35">
+                                <div class="w-48 h-48 rounded-full border border-slate-400"></div>
+                                <div class="w-36 h-36 rounded-full border border-slate-400 absolute"></div>
+                                <div class="w-24 h-24 rounded-full border border-slate-400 absolute"></div>
+                            </div>
+
+                            <!-- Oscillating Horizontal Louvers Overlay -->
+                            <div id="louverContainer" class="louvers-closed absolute inset-0 flex flex-col justify-between py-3 px-2 pointer-events-none">
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                                <div class="louver-blade h-2 w-full rounded-full bg-gradient-to-b from-slate-200 to-slate-400 shadow-md"></div>
+                            </div>
+                        </div>
+
+                        <!-- Side Vertical Water Level Sight Window -->
+                        <div class="w-7 rounded-2xl water-tank-glass border border-slate-300/80 relative overflow-hidden flex flex-col justify-end p-0.5" title="Water Reservoir Level">
+                            <!-- Measurement Tick Marks -->
+                            <div class="absolute inset-x-1 top-3 bottom-3 flex flex-col justify-between z-20 pointer-events-none opacity-60">
+                                <div class="flex items-center justify-between"><span class="w-1.5 h-px bg-slate-600"></span><span class="text-[7px] font-bold text-slate-600">MAX</span></div>
+                                <div class="w-1 h-px bg-slate-600"></div>
+                                <div class="w-1.5 h-px bg-slate-600"></div>
+                                <div class="w-1 h-px bg-slate-600"></div>
+                                <div class="flex items-center justify-between"><span class="w-1.5 h-px bg-slate-600"></span><span class="text-[7px] font-bold text-slate-600">MIN</span></div>
+                            </div>
+
+                            <!-- Animated Water Column -->
+                            <div id="chassisWaterFill" class="water-fill w-full rounded-b-xl relative overflow-hidden" style="height: 65%;">
+                                <!-- Animated SVG Surface Wave -->
+                                <svg class="water-wave-svg w-[200%] h-2.5 -mt-1.5 text-sky-300 fill-current" viewBox="0 0 120 12" preserveAspectRatio="none">
+                                    <path d="M0,6 Q15,0 30,6 T60,6 T90,6 T120,6 L120,12 L0,12 Z"/>
+                                </svg>
+                                <!-- Ice Cube Visuals (shown when ice is added) -->
+                                <div id="iceCubesVisual" class="hidden absolute top-2 inset-x-1 flex flex-col gap-1 items-center opacity-80">
+                                    <div class="w-3 h-3 rounded-sm bg-white/80 border border-sky-200 rotate-12 animate-bounce"></div>
+                                    <div class="w-2.5 h-2.5 rounded-sm bg-white/80 border border-sky-200 -rotate-12"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Lower Intake Grille & Brand Badge -->
+                    <div class="h-24 rounded-[24px] bg-slate-200/80 border border-slate-300/70 p-3 flex flex-col justify-between relative overflow-hidden shadow-inner">
+                        <div class="flex items-center justify-between z-10">
+                            <span class="text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase">AeroCool</span>
+                            <span id="honeycombBadge" class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-300/70 text-slate-600 transition-colors">Honeycomb Pad</span>
+                        </div>
+                        <!-- Decorative Acoustic Intake Slats -->
+                        <div class="space-y-1.5 opacity-60">
+                            <div class="h-1.5 w-full rounded-full bg-slate-400/60"></div>
+                            <div class="h-1.5 w-full rounded-full bg-slate-400/60"></div>
+                            <div class="h-1.5 w-full rounded-full bg-slate-400/60"></div>
+                            <div class="h-1.5 w-full rounded-full bg-slate-400/60"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Floor Caster Wheels & Realistic Ground Shadow -->
+            <div class="w-56 flex justify-between px-6 -mt-1 z-10">
+                <div class="w-6 h-3 bg-slate-800 rounded-b-lg shadow-md"></div>
+                <div class="w-6 h-3 bg-slate-800 rounded-b-lg shadow-md"></div>
+            </div>
+            <div class="w-72 h-5 bg-slate-900/20 blur-md rounded-full -mt-1"></div>
+        </section>
+
+        <!-- Right Column: Sleek Handheld Remote Control UI -->
+        <section class="w-full max-w-xs lg:w-64 order-3 flex flex-col items-center z-10">
+            <div class="remote-body w-60 rounded-[36px] p-5 text-white border border-slate-700/80 relative">
+                
+                <!-- IR Blaster LED Emitter -->
+                <div class="flex justify-center mb-3 relative">
+                    <div class="w-8 h-1.5 rounded-full bg-rose-950 border border-rose-800/60 flex items-center justify-center">
+                        <div id="irLedPulse" class="w-2 h-2 rounded-full bg-rose-500 opacity-0"></div>
+                    </div>
+                </div>
+
+                <!-- Remote Mini LCD Readout -->
+                <div class="bg-[#9ea792] text-slate-900 rounded-2xl p-3 mb-4 shadow-inner border-2 border-slate-800 font-led">
+                    <div class="flex justify-between items-center text-[10px] font-bold opacity-75">
+                        <span>REMOTE</span>
+                        <span id="remoteLcdStatus">OFF</span>
+                    </div>
+                    <div class="flex items-baseline justify-between my-1">
+                        <div>
+                            <span class="text-2xl font-bold" id="remoteLcdTemp">24</span>
+                            <span class="text-xs font-bold">°C</span>
+                        </div>
+                        <div class="text-right text-[10px] font-bold leading-tight">
+                            <div id="remoteLcdSpeed">SPD: 1</div>
+                            <div id="remoteLcdTimer">TMR: OFF</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-[9px] font-bold pt-1 border-t border-slate-900/20">
+                        <span id="remoteLcdCool">COOL</span>
+                        <span id="remoteLcdSwing">SWING</span>
+                        <span id="remoteLcdEco">ECO</span>
+                    </div>
+                </div>
+
+                <!-- Power Button -->
+                <div class="flex justify-center mb-4">
+                    <button onclick="triggerRemote(togglePower)" class="w-14 h-14 rounded-full bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 active:scale-95 shadow-lg shadow-rose-950/50 border border-rose-400/40 flex items-center justify-center transition">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Temperature +/- Rocker -->
+                <div class="bg-slate-800/90 rounded-2xl p-2 mb-3.5 border border-slate-700/70 flex items-center justify-between">
+                    <button onclick="triggerRemote(() => adjustTemp(-1))" class="remote-btn w-12 h-10 rounded-xl flex items-center justify-center text-lg font-bold text-sky-400 hover:text-sky-300">
+                        −
+                    </button>
+                    <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Temp</span>
+                    <button onclick="triggerRemote(() => adjustTemp(1))" class="remote-btn w-12 h-10 rounded-xl flex items-center justify-center text-lg font-bold text-amber-400 hover:text-amber-300">
+                        +
+                    </button>
+                </div>
+
+                <!-- Feature Grid Buttons -->
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <button onclick="triggerRemote(toggleCool)" id="remBtnCool" class="remote-btn py-2.5 px-2 rounded-xl flex flex-col items-center gap-1 border border-slate-700/60">
+                        <span class="text-sm">❄️</span>
+                        <span class="text-[10px] font-semibold tracking-wide text-slate-200">COOL / MIST</span>
+                    </button>
+                    <button onclick="triggerRemote(cycleSpeed)" id="remBtnSpeed" class="remote-btn py-2.5 px-2 rounded-xl flex flex-col items-center gap-1 border border-slate-700/60">
+                        <span class="text-sm">🌀</span>
+                        <span class="text-[10px] font-semibold tracking-wide text-slate-200">FAN SPEED</span>
+                    </button>
+                    <button onclick="triggerRemote(toggleSwing)" id="remBtnSwing" class="remote-btn py-2.5 px-2 rounded-xl flex flex-col items-center gap-1 border border-slate-700/60">
+                        <span class="text-sm">⇄</span>
+                        <span class="text-[10px] font-semibold tracking-wide text-slate-200">SWING</span>
+                    </button>
+                    <button onclick="triggerRemote(toggleEco)" id="remBtnEco" class="remote-btn py-2.5 px-2 rounded-xl flex flex-col items-center gap-1 border border-slate-700/60">
+                        <span class="text-sm">🍃</span>
+                        <span class="text-[10px] font-semibold tracking-wide text-slate-200">ECO / SLEEP</span>
+                    </button>
+                </div>
+
+                <!-- Timer Button -->
+                <button onclick="triggerRemote(cycleTimer)" class="remote-btn w-full py-2.5 rounded-xl flex items-center justify-center gap-2 border border-slate-700/60 text-xs font-semibold text-slate-200">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>TIMER (1H - 8H)</span>
+                </button>
+
+                <div class="text-center mt-3">
+                    <span class="text-[9px] tracking-[0.25em] text-slate-500 font-semibold uppercase">AeroControl IR</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="w-full text-center py-3 text-[11px] text-slate-500/80 z-10">
+        Interactive Evaporative Cooler Simulation • Use the unit touch panel or handheld remote to control climate
+    </footer>
+
+    <script>
+        /**
+         * AeroCool X1 Pro — Interactive State & Physics Simulation
+         */
+        const state = {
+            power: false,
+            speed: 1,          // 1: Low, 2: Medium, 3: High, 4: Turbo
+            coolMode: false,   // Evaporative water pump + mist
+            swing: false,      // Oscillating louvers
+            ecoMode: false,    // Quieter energy-saving cycle
+            timerHours: 0,     // 0 = Off, 1..8 hours
+            targetTemp: 23,    // Target °C (18 - 30)
+            roomTemp: 29.0,    // Simulated ambient room temperature
+            humidity: 42,      // Simulated room humidity %
+            waterLevel: 65,    // Percentage (0 - 100)
+            hasIce: false,     // Ice packs active in tank
+            audioEnabled: false
+        };
+
+        const SPEED_CONFIG = {
+            1: { label: 'LOW',   rpmDuration: '0.9s', cfm: 420,  watts: 35,  gain: 0.04 },
+            2: { label: 'MED',   rpmDuration: '0.55s', cfm: 680,  watts: 55,  gain: 0.08 },
+            3: { label: 'HIGH',  rpmDuration: '0.32s', cfm: 950,  watts: 80,  gain: 0.14 },
+            4: { label: 'TURBO', rpmDuration: '0.18s', cfm: 1250, watts: 110, gain: 0.22 }
+        };
+
+        // Toast Helper (replaces alert)
+        let toastTimeout = null;
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            const label = document.getElementById('toastMessage');
+            label.textContent = msg;
+            banner.classList.remove('opacity-0', '-translate-y-2');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.remove('opacity-100', 'translate-y-0');
+                banner.classList.add('opacity-0', '-translate-y-2');
+            }, 2400);
+        }
+
+        // Remote IR Flash & Click Beep
+        function triggerRemote(actionFn) {
+            const ir = document.getElementById('irLedPulse');
+            ir.classList.remove('ir-flash');
+            void ir.offsetWidth; // trigger reflow
+            ir.classList.add('ir-flash');
+            playBeep(880, 0.06);
+            actionFn();
+        }
+
+        // ==========================================
+        // Core Interactive Controls
+        // ==========================================
+        function togglePower() {
+            state.power = !state.power;
+            if (state.power) {
+                playBeep(1046, 0.12);
+                showToast('AeroCool X1 Powered On');
+            } else {
+                playBeep(523, 0.15);
+                showToast('Standby Mode');
+            }
+            updateUI();
+            updateAudioEngine();
+        }
+
+        function cycleSpeed() {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            state.speed = state.speed >= 4 ? 1 : state.speed + 1;
+            if (state.ecoMode && state.speed > 2) {
+                state.ecoMode = false; // Manual high speed exits eco mode
+            }
+            playBeep(780, 0.06);
+            showToast(`Fan Speed: ${SPEED_CONFIG[state.speed].label}`);
+            updateUI();
+            updateAudioEngine();
+        }
+
+        function toggleCool() {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            if (!state.coolMode && state.waterLevel <= 2) {
+                showToast('Water tank empty! Please refill water.');
+                return;
+            }
+            state.coolMode = !state.coolMode;
+            playBeep(920, 0.08);
+            showToast(state.coolMode ? 'Evaporative Cooling & Mist Active' : 'Fan-Only Ventilation Mode');
+            updateUI();
+            updateAudioEngine();
+        }
+
+        function toggleSwing() {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            state.swing = !state.swing;
+            playBeep(740, 0.06);
+            showToast(state.swing ? 'Auto-Swing Louvers On' : 'Louvers Fixed');
+            updateUI();
+        }
+
+        function toggleEco() {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            state.ecoMode = !state.ecoMode;
+            if (state.ecoMode && state.speed > 2) {
+                state.speed = 1;
+            }
+            playBeep(660, 0.08);
+            showToast(state.ecoMode ? 'Eco / Whisper Sleep Mode Enabled' : 'Standard Mode');
+            updateUI();
+            updateAudioEngine();
+        }
+
+        function cycleTimer() {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            const steps = [0, 1, 2, 4, 8];
+            const nextIdx = (steps.indexOf(state.timerHours) + 1) % steps.length;
+            state.timerHours = steps[nextIdx];
+            playBeep(820, 0.06);
+            showToast(state.timerHours === 0 ? 'Auto-Off Timer Cancelled' : `Timer Set: ${state.timerHours} Hour(s)`);
+            updateUI();
+        }
+
+        function adjustTemp(delta) {
+            if (!state.power) {
+                showToast('Turn on the cooler first');
+                return;
+            }
+            state.targetTemp = Math.min(30, Math.max(18, state.targetTemp + delta));
+            showToast(`Target Temperature: ${state.targetTemp}°C`);
+            updateUI();
+        }
+
+        function refillWater() {
+            state.waterLevel = 100;
+            playBeep(600, 0.08);
+            setTimeout(() => playBeep(900, 0.1), 90);
+            showToast('Water Tank Refilled to 100% (4.5L)');
+            updateUI();
+        }
+
+        function addIcePacks() {
+            state.hasIce = !state.hasIce;
+            if (state.hasIce && state.waterLevel < 25) {
+                state.waterLevel = 40;
+            }
+            playBeep(1100, 0.08);
+            showToast(state.hasIce ? '❄️ Chilled Ice Packs Added to Tank!' : 'Ice Packs Removed');
+            updateUI();
+        }
+
+        // ==========================================
+        // UI Synchronization
+        // ==========================================
+        function updateUI() {
+            const ledOff = document.getElementById('ledOffOverlay');
+            const ledActive = document.getElementById('ledActiveContent');
+            const fanSvg = document.getElementById('fanSvg');
+            const louverContainer = document.getElementById('louverContainer');
+            const innerCoolGlow = document.getElementById('innerCoolGlow');
+            const unitPowerIcon = document.getElementById('unitPowerIcon');
+            const honeycombBadge = document.getElementById('honeycombBadge');
+
+            // Water tank updates
+            document.getElementById('waterPercentLabel').textContent = `${Math.round(state.waterLevel)}%`;
+            document.getElementById('waterProgressBar').style.width = `${state.waterLevel}%`;
+            document.getElementById('chassisWaterFill').style.height = `${state.waterLevel}%`;
+            document.getElementById('iceCubesVisual').classList.toggle('hidden', !state.hasIce);
+
+            // Room stats updates
+            document.getElementById('headerRoomTemp').textContent = `${state.roomTemp.toFixed(1)}°C`;
+            document.getElementById('cardRoomTemp').textContent = `${state.roomTemp.toFixed(1)}°C`;
+            document.getElementById('headerHumidity').textContent = `${Math.round(state.humidity)}%`;
+
+            // Update Room Backdrop Lighting based on temperature
+            const backdrop = document.getElementById('roomBackdrop');
+            const comfortBadge = document.getElementById('comfortBadge');
+            const thermalDot = document.getElementById('roomThermalDot');
+
+            backdrop.classList.remove('room-warm', 'room-neutral', 'room-cool', 'room-arctic');
+            if (state.roomTemp >= 27.5) {
+                backdrop.classList.add('room-warm');
+                comfortBadge.textContent = 'Warm';
+                comfortBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                thermalDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            } else if (state.roomTemp >= 24.5) {
+                backdrop.classList.add('room-neutral');
+                comfortBadge.textContent = 'Comfortable';
+                comfortBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                thermalDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            } else if (state.roomTemp >= 21.5) {
+                backdrop.classList.add('room-cool');
+                comfortBadge.textContent = 'Cool & Crisp';
+                comfortBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
+                thermalDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+            } else {
+                backdrop.classList.add('room-arctic');
+                comfortBadge.textContent = 'Arctic Chill';
+                comfortBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800';
+                thermalDot.className = 'w-2 h-2 rounded-full bg-cyan-500';
+            }
+
+            if (!state.power) {
+                // Powered Off State
+                ledOff.classList.remove('hidden');
+                ledActive.classList.add('hidden');
+                ledActive.classList.remove('flex');
+
+                fanSvg.style.setProperty('--fan-duration', '0s');
+                fanSvg.classList.remove('fan-blur');
+
+                louverContainer.classList.add('louvers-closed');
+                louverContainer.classList.remove('louvers-swinging');
+
+                innerCoolGlow.className = 'absolute inset-0 bg-sky-500/0 transition-colors duration-700 pointer-events-none';
+                unitPowerIcon.className = 'w-4 h-4 text-rose-400';
+                honeycombBadge.textContent = 'Honeycomb Pad';
+                honeycombBadge.className = 'text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-300/70 text-slate-600 transition-colors';
+
+                document.getElementById('cardAirflow').textContent = '0 m³/h';
+                document.getElementById('powerDrawText').textContent = 'Standby (1W)';
+                document.getElementById('tempTrendText').textContent = state.roomTemp < 29.0 ? 'Warming slowly' : 'Ambient steady';
+
+                // Remote LCD Off
+                document.getElementById('remoteLcdStatus').textContent = 'OFF';
+                document.getElementById('remoteLcdCool').classList.add('opacity-25');
+                document.getElementById('remoteLcdSwing').classList.add('opacity-25');
+                document.getElementById('remoteLcdEco').classList.add('opacity-25');
+                return;
+            }
+
+            // Powered On State
+            ledOff.classList.add('hidden');
+            ledActive.classList.remove('hidden');
+            ledActive.classList.add('flex');
+
+            unitPowerIcon.className = 'w-4 h-4 text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.9)]';
+
+            // LED Temperature & Speed
+            document.getElementById('ledTempValue').textContent = state.targetTemp;
+            const cfg = SPEED_CONFIG[state.speed];
+            document.getElementById('ledSpeedText').textContent = cfg.label;
+
+            const bars = document.getElementById('ledSpeedBars').children;
+            for (let i = 0; i < 4; i++) {
+                bars[i].className = `w-1.5 rounded-sm transition-colors ${i < state.speed ? 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]' : 'bg-slate-700'}`;
+                bars[i].style.height = `${(i + 1) * 4}px`;
+            }
+
+            // Mode Indicators on LED
+            const coolInd = document.getElementById('ledCoolInd');
+            coolInd.className = state.coolMode ? 'text-cyan-400 led-glow-cyan flex items-center gap-0.5' : 'text-slate-600 flex items-center gap-0.5';
+
+            const swingInd = document.getElementById('ledSwingInd');
+            swingInd.className = state.swing ? 'text-indigo-400 flex items-center gap-0.5' : 'text-slate-600 flex items-center gap-0.5';
+
+            const ecoInd = document.getElementById('ledEcoInd');
+            ecoInd.className = state.ecoMode ? 'text-emerald-400 led-glow-emerald flex items-center gap-0.5' : 'text-slate-600 flex items-center gap-0.5';
+
+            const timerInd = document.getElementById('ledTimerInd');
+            timerInd.textContent = state.timerHours > 0 ? `${state.timerHours}H` : '--H';
+            timerInd.className = state.timerHours > 0 ? 'text-amber-400 led-glow-amber font-led' : 'text-slate-600 font-led';
+
+            // Fan Rotation Speed
+            fanSvg.style.setProperty('--fan-duration', cfg.rpmDuration);
+            if (state.speed >= 3) {
+                fanSvg.classList.add('fan-blur');
+            } else {
+                fanSvg.classList.remove('fan-blur');
+            }
+
+            // Louvers Oscillation
+            louverContainer.classList.remove('louvers-closed');
+            if (state.swing) {
+                louverContainer.classList.add('louvers-swinging');
+            } else {
+                louverContainer.classList.remove('louvers-swinging');
+            }
+
+            // Cool Mist Glow & Honeycomb Pad Saturation
+            if (state.coolMode) {
+                innerCoolGlow.className = 'absolute inset-0 bg-sky-400/20 transition-colors duration-700 pointer-events-none';
+                honeycombBadge.textContent = state.hasIce ? '❄️ Ice-Cooled Pad' : '💧 Pump Active';
+                honeycombBadge.className = 'text-[9px] font-semibold px-2 py-0.5 rounded-full bg-sky-500 text-white transition-colors';
+            } else {
+                innerCoolGlow.className = 'absolute inset-0 bg-sky-500/0 transition-colors duration-700 pointer-events-none';
+                honeycombBadge.textContent = 'Airflow Only';
+                honeycombBadge.className = 'text-[9px] font-semibold px-2 py-0.5 rounded-full bg-slate-300/70 text-slate-600 transition-colors';
+            }
+
+            // Airflow & Wattage Stats
+            const actualWatts = state.ecoMode ? Math.round(cfg.watts * 0.7) : cfg.watts + (state.coolMode ? 12 : 0);
+            document.getElementById('cardAirflow').textContent = `${cfg.cfm} m³/h`;
+            document.getElementById('powerDrawText').textContent = `Active (${actualWatts}W)`;
+            document.getElementById('tempTrendText').textContent = state.roomTemp > state.targetTemp ? 'Cooling room...' : 'Maintaining target';
+
+            // Remote LCD Sync
+            document.getElementById('remoteLcdStatus').textContent = 'ON';
+            document.getElementById('remoteLcdTemp').textContent = state.targetTemp;
+            document.getElementById('remoteLcdSpeed').textContent = `SPD: ${state.speed}`;
+            document.getElementById('remoteLcdTimer').textContent = state.timerHours > 0 ? `TMR: ${state.timerHours}H` : 'TMR: OFF';
+            document.getElementById('remoteLcdCool').classList.toggle('opacity-25', !state.coolMode);
+            document.getElementById('remoteLcdSwing').classList.toggle('opacity-25', !state.swing);
+            document.getElementById('remoteLcdEco').classList.toggle('opacity-25', !state.ecoMode);
+        }
+
+        // ==========================================
+        // Room Climate & Water Consumption Loop
+        // ==========================================
+        setInterval(() => {
+            if (state.power) {
+                // Consume water slowly when Cool mode is active
+                if (state.coolMode && state.waterLevel > 0) {
+                    const drainRate = 0.15 * state.speed;
+                    state.waterLevel = Math.max(0, state.waterLevel - drainRate);
+                    if (state.waterLevel === 0) {
+                        state.coolMode = false;
+                        showToast('Water tank depleted — switched to Fan mode');
+                        updateAudioEngine();
+                    }
+                    // Evaporative cooling increases room humidity slightly
+                    if (state.humidity < 68) {
+                        state.humidity += 0.08;
+                    }
+                } else if (state.humidity > 42) {
+                    state.humidity -= 0.03;
+                }
+
+                // Calculate cooling effectiveness
+                if (state.roomTemp > state.targetTemp) {
+                    let coolRate = 0.02 * state.speed;
+                    if (state.coolMode) coolRate *= 2.4;
+                    if (state.hasIce && state.coolMode) coolRate *= 1.4;
+                    if (state.ecoMode) coolRate *= 0.75;
+
+                    state.roomTemp = Math.max(state.targetTemp, state.roomTemp - coolRate);
+                }
+            } else {
+                // Room slowly warms back toward 29.0°C ambient when off
+                if (state.roomTemp < 29.0) {
+                    state.roomTemp = Math.min(29.0, state.roomTemp + 0.03);
+                }
+                if (state.humidity > 42) {
+                    state.humidity -= 0.04;
+                }
+            }
+            updateUI();
+        }, 1000);
+
+        // ==========================================
+        // Airflow & Cool Mist Canvas Particle Engine
+        // ==========================================
+        const canvas = document.getElementById('airflowCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeAirflowCanvas() {
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            canvas.width = parent.offsetWidth + 192;
+            canvas.height = parent.offsetHeight + 96;
+        }
+
+        class AirParticle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                const centerX = canvas.width / 2;
+                const ventTop = canvas.height * 0.34;
+                const ventHeight = canvas.height * 0.34;
+
+                this.x = centerX + (Math.random() - 0.5) * 140;
+                this.y = ventTop + Math.random() * ventHeight;
+                this.size = state.coolMode ? (Math.random() * 3 + 1.5) : (Math.random() * 1.8 + 0.8);
+                
+                // Spread outward left/right + gentle wave
+                const dir = Math.random() > 0.5 ? 1 : -1;
+                const speedMult = state.speed * 0.85;
+                this.vx = dir * (Math.random() * 1.8 + 1.2) * speedMult;
+                this.vy = (Math.random() - 0.5) * 1.2;
+
+                // Oscillate vertical angle if swing is enabled
+                if (state.swing) {
+                    this.vy += Math.sin(Date.now() * 0.002) * 1.8;
+                }
+
+                this.life = 0;
+                this.maxLife = 45 + Math.random() * 35;
+                this.isMist = state.coolMode && Math.random() > 0.35;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life++;
+                if (this.life >= this.maxLife) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                const progress = this.life / this.maxLife;
+                const alpha = Math.sin(progress * Math.PI) * (this.isMist ? 0.65 : 0.4);
+
+                ctx.beginPath();
+                if (this.isMist) {
+                    // Cool cyan/white mist droplet
+                    ctx.fillStyle = `rgba(125, 211, 252, ${alpha})`;
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Sleek wind streak
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.lineWidth = this.size;
+                    ctx.lineCap = 'round';
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x - this.vx * 3.5, this.y - this.vy * 3.5);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 65; i++) {
+                const p = new AirParticle();
+                p.life = Math.random() * p.maxLife;
+                particles.push(p);
+            }
+        }
+
+        function animateAirflow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (state.power) {
+                const activeCount = state.speed * 16;
+                for (let i = 0; i < Math.min(activeCount, particles.length); i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                }
+            }
+            requestAnimationFrame(animateAirflow);
+        }
+
+        // ==========================================
+        // Web Audio API Synthesizer (Fan & Water Sound)
+        // ==========================================
+        let audioCtx = null;
+        let fanGainNode = null;
+        let fanFilterNode = null;
+        let waterGainNode = null;
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // Create 2 seconds of smooth pink/brown noise buffer
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.96900 * b2 + white * 0.1538520;
+                b3 = 0.86650 * b3 + white * 0.3104856;
+                b4 = 0.55000 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.0168980;
+                output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+                b6 = white * 0.115926;
+            }
+
+            // Fan Airflow Noise Chain
+            const fanSource = audioCtx.createBufferSource();
+            fanSource.buffer = noiseBuffer;
+            fanSource.loop = true;
+
+            fanFilterNode = audioCtx.createBiquadFilter();
+            fanFilterNode.type = 'lowpass';
+            fanFilterNode.frequency.value = 260;
+
+            fanGainNode = audioCtx.createGain();
+            fanGainNode.gain.value = 0;
+
+            fanSource.connect(fanFilterNode);
+            fanFilterNode.connect(fanGainNode);
+            fanGainNode.connect(audioCtx.destination);
+            fanSource.start();
+
+            // Water Trickle High-Bandpass Chain
+            const waterSource = audioCtx.createBufferSource();
+            waterSource.buffer = noiseBuffer;
+            waterSource.loop = true;
+
+            const waterFilter = audioCtx.createBiquadFilter();
+            waterFilter.type = 'bandpass';
+            waterFilter.frequency.value = 1400;
+            waterFilter.Q.value = 1.8;
+
+            waterGainNode = audioCtx.createGain();
+            waterGainNode.gain.value = 0;
+
+            waterSource.connect(waterFilter);
+            waterFilter.connect(waterGainNode);
+            waterGainNode.connect(audioCtx.destination);
+            waterSource.start();
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            if (state.audioEnabled) {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                playBeep(880, 0.08);
+            }
+
+            document.getElementById('audioIconOff').classList.toggle('hidden', state.audioEnabled);
+            document.getElementById('audioIconOn').classList.toggle('hidden', !state.audioEnabled);
+            document.getElementById('audioBtnLabel').textContent = state.audioEnabled ? 'Sound On' : 'Sound Off';
+            updateAudioEngine();
+        }
+
+        function updateAudioEngine() {
+            if (!audioCtx || !fanGainNode || !waterGainNode) return;
+            const now = audioCtx.currentTime;
+
+            if (!state.audioEnabled || !state.power) {
+                fanGainNode.gain.setTargetAtTime(0, now, 0.25);
+                waterGainNode.gain.setTargetAtTime(0, now, 0.25);
+                return;
+            }
+
+            const cfg = SPEED_CONFIG[state.speed];
+            const ecoFactor = state.ecoMode ? 0.65 : 1.0;
+            fanGainNode.gain.setTargetAtTime(cfg.gain * ecoFactor, now, 0.3);
+            fanFilterNode.frequency.setTargetAtTime(180 + state.speed * 110, now, 0.3);
+
+            const targetWaterGain = state.coolMode ? 0.045 : 0;
+            waterGainNode.gain.setTargetAtTime(targetWaterGain, now, 0.3);
+        }
+
+        function playBeep(freq, duration) {
+            if (!state.audioEnabled || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignore audio context edge cases
+            }
+        }
+
+        // ==========================================
+        // Initialization on Window Load
+        // ==========================================
+        window.addEventListener('resize', resizeAirflowCanvas);
+
+        window.onload = function () {
+            resizeAirflowCanvas();
+            initParticles();
+            updateUI();
+            animateAirflow();
+        };
+    </script>
+</body>
+</html>
